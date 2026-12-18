@@ -1,20 +1,31 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""Entry: explain a modern job to grandma in one sentence."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
+LINE = (
+    "Grandma, I am a cloud engineer: I keep everyone's photo albums "
+    "in a very expensive sky cupboard, then panic when it rains."
+)
 
-TEXT = "Grandma, I'm a cybersecurity analyst: I lock the company's computer doors, then spend all day catching coworkers propping them open with chairs."
+
+def validate(line: str) -> str:
+    """Enforce one sentence of at most 25 words for grandma."""
+    if "\n" in line.strip():
+        raise ValueError("explanation must be a single line")
+    if len(line.split()) > 25:
+        raise ValueError("explanation must fit in 25 words")
+    if line.count(".") != 1 or not line.endswith("."):
+        raise ValueError("explanation must be exactly one sentence")
+    if "grandma" not in line.lower():
+        raise ValueError("explanation should address grandma")
+    return line
 
 
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+    line = validate(LINE)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
